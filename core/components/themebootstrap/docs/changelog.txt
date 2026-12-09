@@ -1,5 +1,10 @@
 Changelog for Theme.Bootstrap
 
+5.0.0 (in progress)
+=============
+- Breaking: template now uses skip-link, <header>, <main id="content">.
+- Breaking: resource title is now <h1>; card titles remain <h2>.
+
 4.2.0 (2026-12-09)
 =============
 - Fixed build on MODX 3 (modPackageBuilder FQCN)
