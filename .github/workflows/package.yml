@@ -62,8 +62,11 @@ jobs:
           MODX_ROOT="$MODX_ROOT" MODX_HTTP_HOST="127.0.0.1:8080" DB_PASSWORD=root _build/ci/modx-setup.sh
 
       - name: Build the package
+        env:
+          MODX_CORE_PATH: ${{ env.MODX_ROOT }}/core/
         run: |
           php _build/build.transport.php
+          rm -rf _build/dist
           mkdir -p _packages
           cp "$MODX_ROOT/core/packages/${{ steps.version.outputs.signature }}.transport.zip" "_packages/"
           test -f "_packages/${{ steps.version.outputs.signature }}.transport.zip"

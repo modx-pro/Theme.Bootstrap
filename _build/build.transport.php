@@ -11,11 +11,16 @@ $mtime = $mtime[1] + $mtime[0];
 $tstart = $mtime;
 
 $configPath = null;
-for ($i = 2; $i <= 5; $i++) {
-    $path = dirname(__FILE__, $i) . '/core/config/config.inc.php';
-    if (file_exists($path)) {
-        $configPath = $path;
-        break;
+$envCore = getenv('MODX_CORE_PATH');
+if ($envCore && file_exists(rtrim($envCore, '/') . '/config/config.inc.php')) {
+    $configPath = rtrim($envCore, '/') . '/config/config.inc.php';
+} else {
+    for ($i = 2; $i <= 5; $i++) {
+        $path = dirname(__FILE__, $i) . '/core/config/config.inc.php';
+        if (file_exists($path)) {
+            $configPath = $path;
+            break;
+        }
     }
 }
 if (!$configPath) {
