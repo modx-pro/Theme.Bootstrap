@@ -1,0 +1,86 @@
+name: Integration
+
+on:
+  workflow_call:
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  modx:
+    name: MODX ${{ matrix.modx }} / PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - modx: 2.8.6-pl
+            php: '7.4'
+          - modx: 3.2.4-pl
+            php: '8.3'
+
+    env:
+      MODX_ROOT: /tmp/modx
+      MODX_CORE_PATH: /tmp/modx/core/
+      BASE_URL: http://127.0.0.1:8080
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: modx
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, gd, mbstring, pdo_mysql, simplexml, zip
+          coverage: none
+          tools: none
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/modx-${{ matrix.modx }}.zip
+          key: modx-${{ matrix.modx }}
+
+      - name: Install MODX
+        env:
+          MODX_HTTP_HOST: 127.0.0.1:8080
+          MODX_VERSION: ${{ matrix.modx }}
+        run: |
+          _build/ci/modx-download.sh "$MODX_VERSION" "$MODX_ROOT" ~/modx-"$MODX_VERSION".zip
+          MODX_ROOT="$MODX_ROOT" MODX_HTTP_HOST="127.0.0.1:8080" DB_PASSWORD=root _build/ci/modx-setup.sh
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: _packages
+
+      - name: Install the package
+        run: MODX_CORE_PATH="$MODX_CORE_PATH" php _build/ci/install.php _packages/*.transport.zip
+
+      - name: Verify installation
+        run: |
+          MODX_CORE_PATH="$MODX_CORE_PATH" php -r '
+            define("MODX_API_MODE", true);
+            require getenv("MODX_CORE_PATH")."config/config.inc.php";
+            require MODX_CORE_PATH."model/modx/modx.class.php";
+            $modx = new modX();
+            $modx->initialize("mgr");
+            $class = class_exists("MODX\\Revolution\\modTemplate") ? "MODX\\Revolution\\modTemplate" : "modTemplate";
+            if ($modx->getCount($class, ["templatename"=>"Bootstrap"]) < 1) { fwrite(STDERR,"Template missing\n"); exit(1); }
+            echo "OK\n";
+          '
