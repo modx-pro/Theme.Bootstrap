@@ -22,6 +22,13 @@ Changelog for Theme.Bootstrap
 - Lexicon @language fixed, new strings for aria and settings
 - Title: single pdoTitle call with fallback and escaping (ThemeSeoTitle)
 - README, docs/readme.txt, LICENSE updated
+- Removed <base href> from Head (#32, breaking)
+- Added Open Graph / Twitter card tags (#31)
+- Added theme settings: menu level, page limit, container, color mode (#44)
+
+- Removed <base href> from Head (#32, breaking)
+- Added Open Graph / Twitter card tags (#31)
+- Added theme settings: menu level, page limit, container, color mode (#44)
 
 4.1.0 (15.07.2026)
 =============

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="[[++cultureKey]]">
+<html lang="[[++cultureKey]]" data-bs-theme="[[++themebootstrap_color_mode:default=`light`]]">
 	<head>
 		[[$Head]]
 	</head>
@@ -8,7 +8,7 @@
 		<header>
 			[[$Navbar]]
 		</header>
-		<main id="content" class="container mt-3" tabindex="-1">
+		<main id="content" class="[[++themebootstrap_container:default=`container`]] mt-3" tabindex="-1">
 			[[$Crumbs]]
 			[[$Content]]
 		</main>

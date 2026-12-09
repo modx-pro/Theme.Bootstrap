@@ -12,6 +12,36 @@ $tmp = [
         'xtype' => 'textfield',
         'area' => 'themebootstrap',
     ],
+    'themebootstrap_og_image' => [
+        'value' => '',
+        'xtype' => 'textfield',
+        'area' => 'themebootstrap',
+    ],
+    'themebootstrap_twitter_site' => [
+        'value' => '',
+        'xtype' => 'textfield',
+        'area' => 'themebootstrap',
+    ],
+    'themebootstrap_menu_level' => [
+        'value' => '2',
+        'xtype' => 'textfield',
+        'area' => 'themebootstrap',
+    ],
+    'themebootstrap_page_limit' => [
+        'value' => '9',
+        'xtype' => 'textfield',
+        'area' => 'themebootstrap',
+    ],
+    'themebootstrap_container' => [
+        'value' => 'container',
+        'xtype' => 'textfield',
+        'area' => 'themebootstrap',
+    ],
+    'themebootstrap_color_mode' => [
+        'value' => 'light',
+        'xtype' => 'textfield',
+        'area' => 'themebootstrap',
+    ],
 ];
 
 /** @var modX $modx */

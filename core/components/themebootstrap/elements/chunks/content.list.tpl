@@ -3,7 +3,7 @@
     &element=`pdoResources`
     &parents=`[[*id]]`
     &depth=`1`
-    &limit=`9`
+    &limit=`[[++themebootstrap_page_limit:default=`9`]]`
     &sortby=`menuindex`
     &sortdir=`ASC`
     &tpl=`Tpl.Card`
