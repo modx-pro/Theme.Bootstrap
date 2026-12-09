@@ -4,7 +4,7 @@
 
 ## Возможности
 
-- Bootstrap 5.3.8
+- Bootstrap 5.3.9
 - Интеграция с pdoTools (pdoMenu, pdoCrumbs, pdoTitle, pdoPage)
 - Адаптивная навигация с dropdown
 - Готовые чанки для меню, хлебных крошек, списков и пагинации
@@ -85,4 +85,4 @@ assets/components/themebootstrap/
 
 ## Версия
 
-4.2.0 — Bootstrap 5.3.8, jQuery 3.7.1/4.0.0 (выбор), MODX 2.8/3.x, pdoTools 2.14/3.1.
+4.2.0 — Bootstrap 5.3.9, jQuery 3.7.1/4.0.0 (выбор), MODX 2.8/3.x, pdoTools 2.14/3.1.
