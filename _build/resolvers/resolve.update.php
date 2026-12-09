@@ -24,7 +24,7 @@ switch ($options[xPDOTransport::PACKAGE_ACTION]) {
                 continue;
             }
             $vehicle = $transport->get($item['filename']);
-            if (!($vehicle instanceof xPDOTransportVehicle) || empty($vehicle->payload['related_objects'])) {
+            if (!is_object($vehicle) || empty($vehicle->payload['related_objects'])) {
                 continue;
             }
             foreach ($vehicle->payload['related_objects'] as $group) {
