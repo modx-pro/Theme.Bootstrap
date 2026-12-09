@@ -1,0 +1,75 @@
+name: Package
+
+on:
+  workflow_call:
+    outputs:
+      signature:
+        description: Package signature, themebootstrap-X.Y.Z-pl
+        value: ${{ jobs.build.outputs.signature }}
+
+env:
+  MODX_VERSION: 2.8.6-pl
+  MODX_ROOT: /tmp/modx
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build on MODX 2.8.6
+    runs-on: ubuntu-latest
+    outputs:
+      signature: ${{ steps.version.outputs.signature }}
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: modx
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          extensions: curl, gd, mbstring, pdo_mysql, simplexml, zip
+          coverage: none
+          tools: none
+
+      - id: version
+        run: php _build/ci/version.php >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/modx-${{ env.MODX_VERSION }}.zip
+          key: modx-${{ env.MODX_VERSION }}
+
+      - name: Install MODX
+        run: |
+          _build/ci/modx-download.sh "$MODX_VERSION" "$MODX_ROOT" ~/modx-"$MODX_VERSION".zip
+          MODX_ROOT="$MODX_ROOT" MODX_HTTP_HOST="127.0.0.1:8080" DB_PASSWORD=root _build/ci/modx-setup.sh
+
+      - name: Build the package
+        run: |
+          php _build/build.transport.php
+          mkdir -p _packages
+          cp "$MODX_ROOT/core/packages/${{ steps.version.outputs.signature }}.transport.zip" "_packages/"
+          test -f "_packages/${{ steps.version.outputs.signature }}.transport.zip"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: _packages/*.transport.zip
+          if-no-files-found: error

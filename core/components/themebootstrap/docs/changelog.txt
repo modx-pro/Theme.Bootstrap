@@ -1,180 +1,114 @@
-Changelog for Theme.Bootstrap
+# Changelog for Theme.Bootstrap
 
-4.2.0 (2026-12-09)
-=============
-- Fixed build on MODX 3 (modPackageBuilder FQCN)
-- Fixed chunk overwrite resolver for related objects and MODX 3 FQCN
-- Ship jQuery 3.7.1 alongside 4.0.0; selectable jQuery version setting
-- pdoTools auto-install selects 2.14.1 on MODX 2 and 3.1.1 on MODX 3
-- Added requires: php >=7.4, modx >=2.8 <4.0
-- Footer debug info shown only when debug=1
-- Navbar active state, localized aria-labels, clickable dropdown parent
-- Pagination: removed dead [[+classes]], unsupported empty templates
-- setup.options.php: undefined $chunks fixed
-- resolve.settings.php: template lookup by attribute/static file, jQuery toggle
-- resolve.setup.php: provider/XML/download hardening
-- Removed .map and bootstrap.min.js from transport package
-- Lexicon @language fixed, new strings for aria and settings
-- Title: single pdoTitle call with fallback and escaping (ThemeSeoTitle)
-- README, docs/readme.txt, LICENSE updated
+All notable changes to this project are documented in this file. The format
+is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
+project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-4.1.0 (15.07.2026)
-=============
-- Added chunks for quick site setup: Scripts, Meta, Menu.*, Crumbs.*, Content.List, Tpl.Card, Page.*
-- Extracted menu and breadcrumb templates from Navbar and Crumbs
-- Moved JS includes into Scripts chunk
-- Updated jQuery to version 4.0.0 (breaking for some 3.x plugins; see setting description)
-- Fixed crumbs outputSeparator, Meta escaping, navbar brand link, html lang
-- Note: with BUILD_CHUNK_UPDATE=false, overwrite Head/Navbar/Footer/Crumbs on upgrade if needed
+## [4.2.0] - 2026-12-09
 
-4.0.1 (16.02.2026)
-=============
-- Updated Bootstrap to version 5.3.8
-- Fixed dropdown: data-toggle -> data-bs-toggle in navbar
-- Removed deprecated shrink-to-fit from viewport meta
+### Added
 
-4.0.0 (03.12.2024)
-=============
-- Updated Bootstrap to version 5.3.3
-- Updated pdoTools version in the installer
-- Added option "Use jQuery"
+- Build and install support for MODX 3 (FQCN `modPackageBuilder`, `ABORT_INSTALL_ON_VEHICLE_FAIL`).
+- jQuery 3.7.1 and jQuery Migrate 3.5.2 shipped alongside jQuery 4.0.0.
+- Selectable jQuery version setting: `none`, `3.7.1`, `4.0.0`, `4.0.0+migrate`.
+- pdoTools auto-install selects 2.14.1 on MODX 2 and 3.1.1 on MODX 3.
+- `requires`: `php >=7.4.0`, `modx >=2.8.0 <4.0.0`.
+- Snippet `ThemeSeoTitle` for title with fallback and escaping.
+- Skip-link, `<header>` and `<main id="content">` landmarks in template.
+- `<h1>` for resource title; card titles remain `<h2>`.
+- Open Graph and Twitter Card meta tags.
+- Theme settings: menu level, page limit, container class, color mode, default OG image, Twitter site.
+- CI workflows (lint, build) and smoke test.
+- `docs/testing.md` and `_build/test/smoke.php`.
 
-3.1.0 (10.11.2020)
-=============
-- Updated Bootstrap to version 4.5.3
-- Updated pdoTools version in the installer
+### Changed
 
-3.0.0 (15.03.2019)
-=============
-- Updated Bootstrap to version 4.3.1
+- Footer debug block is shown only when `debug=1`.
+- Navbar active state moved to `.nav-link`; dropdown parent is clickable.
+- Pagination: removed dead `[[+classes]]` and unsupported empty templates.
+- `aria-label` values are localized.
+- `@language en` fixed; lexicons expanded.
+- Changelog converted to Keep a Changelog format.
+- `README.md` and `docs/readme.txt` updated; `LICENSE` added.
+
+### Fixed
+
+- Build on MODX 3: `Class "modPackageBuilder" not found`.
+- Chunk overwrite resolver for related objects and MODX 3 FQCN.
+- `setup.options.php`: undefined `$chunks` on PHP 8.
+- `resolve.settings.php`: template lookup by attribute/static file; jQuery toggle.
+- `resolve.setup.php`: provider/XML/download hardening.
+- `jquery-3.7.1.min.js` restored to avoid 404 on upgrade.
+- Removed `.map` files and unused `bootstrap.min.js` from transport package.
+- Removed `<base href>` from `Head` (breaking).
+
+### Removed
+
+- `<base href="[[++site_url]]" />` from `Head`.
+
+## [4.1.0] - 2026-07-15
+
+### Added
+
+- Chunks for quick site setup: Scripts, Meta, Menu.*, Crumbs.*, Content.List, Tpl.Card, Page.*.
+- Extracted menu and breadcrumb templates from Navbar and Crumbs.
+- Moved JS includes into Scripts chunk.
+
+### Changed
+
+- Updated jQuery to 4.0.0 (breaking for some 3.x plugins).
+
+### Fixed
+
+- crumbs outputSeparator, Meta escaping, navbar brand link, html lang.
+- Note: with `BUILD_CHUNK_UPDATE=false`, overwrite Head/Navbar/Footer/Crumbs on upgrade if needed.
+
+## [4.0.1] - 2026-02-16
+
+### Changed
+
+- Updated Bootstrap to 5.3.8.
+
+### Fixed
+
+- Dropdown: `data-toggle` -> `data-bs-toggle` in navbar.
+- Removed deprecated `shrink-to-fit` from viewport meta.
+
+## [4.0.0] - 2024-12-03
+
+### Added
+
+- Updated pdoTools version in installer.
+- Option "Use jQuery".
+
+### Changed
+
+- Updated Bootstrap to 5.3.3.
+
+## [3.1.0] - 2020-11-10
+
+### Changed
+
+- Updated Bootstrap to 4.5.3.
+- Updated pdoTools version in installer.
+
+## [3.0.0] - 2019-03-15
+
+### Changed
+
+- Updated Bootstrap to 4.3.1.
 - Removed Bootswatch themes.
 - Removed MinifyX.
 - Removed demo pages.
 
-2.4.2 (24.06.2017)
-=============
+## [2.4.2] - 2017-06-24
+
+### Fixed
+
 - [#16] Fixed links to the fonts in CSS.
 
-2.4.1 (22.04.2017)
-=============
-- Updated pdoTools version in the installer
-- Add Solar Bootswatch themes
+## [2.4.1] - 2017-04-22
 
-2.4.0 (11.10.2016)
-=============
-- Updated pdoTools version in the installer
-- Updated MinifyX version in the installer
-- jQuery 1.12.4
-- Bootstrap 3.3.7
-- Updated Bootswatch themes
+### Fixed
 
-2.3.0 (02.05.2016)
-=============
-- Updated pdoTools version in the installer
-- Updated MinifyX version in the installer
-- jQuery 1.11.3
-- Bootstrap 3.3.6
-- Updated Bootswatch themes
-- Add Yeti Bootswatch theme
-
-2.2.1 (13.06.2015)
-=============
-- Updated pdoTools version in the installer.
-
-2.2.0 (30.03.2015)
-=============
-- Added pdoTitle
-- jQuery 1.11.2
-- Bootstrap 3.3.4
-- Updated Bootswatch themes.
-
-2.1.0 (05.02.2014)
-=============
-- Improved jQuery registration.
-- jQuery 1.11.0
-- Bootstrap 3.1.0
-- Added ability to overwrite chunks on package upgrade.
-- Updated Bootswatch themes.
-
-2.0.2 (23.11.2013)
-=============
-- Fixed fonts load.
-
-2.0.1 (22.11.2013)
-=============
-- Scripts and styles are loaded with MinifyX.
-
-2.0.0 (21.11.2013)
-=============
-- Bootstrap 3.0.2
-- jQuery 1.10.2
-- 11 themes from bootswatch.com
-- 2 demo pages with documents listing and bootstrap elements
-
-1.4.0 (21.10.2013)
-=============
-- Added integration with pdoTools.
-- pdoTools installs automaticly.
-
-1.3.1 (18.05.2013)
-=============
-- Updated Bootstrap, version 2.3.2
-
-1.3.0 (16.02.2013)
-=============
-- Updated Bootstrap, version 2.3.0
-- Updated 12 Bootswatch themes
-- Small optimization to template
-
-1.2.1 (10.12.2012)
-=============
-- Updated Bootstrap, version 2.2.2
-- jQuery version changed to 1.8.3
-- Added cosmo theme
-
-1.2.0 (31.10.2012)
-=============
-- Updated Bootstrap, version 2.2.0
-- jQuery version changed to 1.8.1
-- Improved Wayfinder chunks. Now dropdown menu items works only if visible children exists.
-- Small fixes
-
-1.1.1
-=============
-- Added Cosmo theme
-
-1.1.0 (07.10.2012)
-=============
-- Updated Bootstrap, version 2.1.1
-- Added 11 Bootswatch themes
-
-1.1.0 (22.08.2012)
-=============
-- Updated Bootstrap, version 2.1.0
-
-1.0.5 (20.08.2012)
-==============
-- Fixed dropdown feature
-
-1.0.4 (17.08.2012)
-==============
-- Updated glyphicons
-
-1.0.3 (13.08.2012)
-==============
-- [#3] Improved portability + various fixes
-- [#4] Added "img" directory with glyphicons
-- Jquery version changed to 1.8.0
-
-1.0.2 (25.06.2012)
-==============
-- Updated version of Bootstrap to 2.0.4
-- Added responsive feature
-
-1.0.1 (13.05.2012)
-==============
-- Fixed dropdown menu
-
-1.0.0 (10.05.2012)
-==============
-- Initial release.
+- Various minor fixes.

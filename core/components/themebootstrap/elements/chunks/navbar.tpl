@@ -8,7 +8,7 @@
             <ul class="navbar-nav me-auto d-flex align-items-center">
                 [[pdoMenu?
                     &startId=`0`
-                    &level=`2`
+                    &level=`[[++themebootstrap_menu_level:default=`2`]]`
                     &tplOuter=`Menu.Outer`
                     &tpl=`Menu.Item`
                     &tplParentRow=`Menu.Parent`
