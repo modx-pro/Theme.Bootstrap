@@ -24,12 +24,12 @@ $tmp = [
     ],
     'themebootstrap_menu_level' => [
         'value' => '2',
-        'xtype' => 'textfield',
+        'xtype' => 'numberfield',
         'area' => 'themebootstrap',
     ],
     'themebootstrap_page_limit' => [
         'value' => '9',
-        'xtype' => 'textfield',
+        'xtype' => 'numberfield',
         'area' => 'themebootstrap',
     ],
     'themebootstrap_container' => [

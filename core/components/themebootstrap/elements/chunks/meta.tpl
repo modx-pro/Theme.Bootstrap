@@ -12,5 +12,5 @@
 <meta name="twitter:title" content="[[*longtitle:default=`[[*pagetitle]]`:htmlent]]">
 [[*description:notempty=`<meta name="twitter:description" content="[[*description:htmlent]]">`]]
 [[*description:empty=`[[*introtext:notempty=`<meta name="twitter:description" content="[[*introtext:stripTags:limit=`160`:htmlent]]">`]]`]]
-[[++themebootstrap_og_image:notempty=`<meta name="twitter:image" content="[[++themebootstrap_og_image]]">`]]
+[[++themebootstrap_og_image:notempty=`<meta name="twitter:image" content="[[++themebootstrap_og_image:htmlent]]">`]]
 [[++themebootstrap_twitter_site:notempty=`<meta name="twitter:site" content="[[++themebootstrap_twitter_site:htmlent]]">`]]
