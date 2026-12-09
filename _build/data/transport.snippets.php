@@ -16,7 +16,13 @@ foreach ($tmp as $k => $v) {
         'id' => 0,
         'name' => $k,
         'description' => @$v['description'],
-        'snippet' => file_get_contents($sources['snippets'] . $v['file'] . '.php'),
+        'snippet' => (function ($filename) {
+            $file = trim(file_get_contents($filename));
+            if (preg_match('#<\?php(.*)#is', $file, $data)) {
+                return rtrim(rtrim(trim($data[1]), '?>'));
+            }
+            return $file;
+        })($sources['snippets'] . $v['file'] . '.php'),
         'static' => BUILD_TEMPLATE_STATIC,
         'source' => 1,
         'static_file' => 'core/components/' . PKG_NAME_LOWER . '/elements/snippets/' . $v['file'] . '.php',
