@@ -5,7 +5,12 @@ $tmp = [
     'themebootstrap_use_jquery' => [
         'value' => false,
         'xtype' => 'combo-boolean',
-        'area' => '',
+        'area' => 'themebootstrap',
+    ],
+    'themebootstrap_jquery' => [
+        'value' => 'none',
+        'xtype' => 'textfield',
+        'area' => 'themebootstrap',
     ],
 ];
 

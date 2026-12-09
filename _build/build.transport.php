@@ -2,8 +2,8 @@
 header('Content-Type: text/html; charset=utf-8');
 
 set_time_limit(0);
-error_reporting(E_ALL ^ E_NOTICE);
-ini_set('display_errors', 1);
+error_reporting(E_ALL);
+ini_set('display_errors', PHP_SAPI === 'cli' ? '1' : '0');
 
 $mtime = microtime();
 $mtime = explode(' ', $mtime);
@@ -33,8 +33,12 @@ $modx->setLogTarget('ECHO');
 $modx->getService('error', 'error.modError');
 
 
-$modx->loadClass('transport.modPackageBuilder', '', false, true);
-$builder = new modPackageBuilder($modx);
+$builderClass = $modx->loadClass('transport.modPackageBuilder', '', false, true);
+if (!$builderClass || !class_exists($builderClass)) {
+    die('Could not load the transport package builder.');
+}
+/** @var modPackageBuilder $builder */
+$builder = new $builderClass($modx);
 $builder->createPackage(PKG_NAME_LOWER, PKG_VERSION, PKG_RELEASE);
 $builder->registerNamespace(PKG_NAME_LOWER, false, true, '{core_path}components/' . PKG_NAME_LOWER . '/');
 $modx->log(modX::LOG_LEVEL_INFO, 'Created Transport Package and Namespace.');
@@ -80,20 +84,91 @@ if (!is_array($chunks)) {
 }
 
 // Add templates
-
+$package_templates = [];
 $templates = include $sources['data'] . 'transport.templates.php';
 if (!is_array($templates)) {
     $modx->log(modX::LOG_LEVEL_ERROR, 'Could not package in templates.');
 } else {
     $category->addMany($templates);
+    foreach ($templates as $template) {
+        $package_templates[] = $template->get('templatename');
+    }
     $modx->log(modX::LOG_LEVEL_INFO, 'Packaged in ' . count($templates) . ' templates.');
 }
+
+// Add snippets
+$package_snippets = [];
+$snippets = include $sources['data'] . 'transport.snippets.php';
+if (!is_array($snippets)) {
+    $modx->log(modX::LOG_LEVEL_ERROR, 'Could not package in snippets.');
+} else {
+    $category->addMany($snippets);
+    foreach ($snippets as $snippet) {
+        $package_snippets[] = $snippet->get('name');
+    }
+    $modx->log(modX::LOG_LEVEL_INFO, 'Packaged in ' . count($snippets) . ' snippets.');
+}
+
+// Create a filtered copy of the assets for the transport package.
+// Source maps and the standalone Bootstrap build are development files and
+// must not be shipped to production sites.
+$distAssets = $sources['build'] . 'dist/assets/components/' . PKG_NAME_LOWER;
+$removeTree = function ($path) use (&$removeTree) {
+    if (is_dir($path)) {
+        $items = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ($items as $item) {
+            $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
+        }
+        rmdir($path);
+    }
+};
+$copyTree = function ($source, $target, array $excludeFiles, array $excludeExtensions) use (&$copyTree) {
+    if (!is_dir($source)) {
+        return false;
+    }
+    if (!is_dir($target) && !mkdir($target, 0777, true) && !is_dir($target)) {
+        return false;
+    }
+    $items = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::SELF_FIRST
+    );
+    foreach ($items as $item) {
+        $relative = substr($item->getPathname(), strlen($source));
+        if ($item->isDir()) {
+            if (!is_dir($target . $relative)) {
+                mkdir($target . $relative, 0777, true);
+            }
+            continue;
+        }
+        if (in_array($item->getBasename(), $excludeFiles, true)) {
+            continue;
+        }
+        if (in_array(strtolower($item->getExtension()), $excludeExtensions, true)) {
+            continue;
+        }
+        if (!is_dir(dirname($target . $relative))) {
+            mkdir(dirname($target . $relative), 0777, true);
+        }
+        copy($item->getPathname(), $target . $relative);
+    }
+    return true;
+};
+$removeTree($sources['build'] . 'dist');
+if (!$copyTree($sources['source_assets'], $distAssets, ['bootstrap.min.js'], ['map'])) {
+    $modx->log(modX::LOG_LEVEL_ERROR, 'Could not prepare filtered assets for the package.');
+}
+unset($removeTree, $copyTree);
 
 // Create category vehicle
 $attr = [
     xPDOTransport::UNIQUE_KEY => 'category',
     xPDOTransport::PRESERVE_KEYS => false,
     xPDOTransport::UPDATE_OBJECT => true,
+    xPDOTransport::ABORT_INSTALL_ON_VEHICLE_FAIL => true,
     xPDOTransport::RELATED_OBJECTS => true,
     xPDOTransport::RELATED_OBJECT_ATTRIBUTES => [
         'Chunks' => [
@@ -106,6 +181,11 @@ $attr = [
             xPDOTransport::UPDATE_OBJECT => BUILD_TEMPLATE_UPDATE,
             xPDOTransport::UNIQUE_KEY => 'templatename',
         ],
+        'Snippets' => [
+            xPDOTransport::PRESERVE_KEYS => false,
+            xPDOTransport::UPDATE_OBJECT => BUILD_TEMPLATE_UPDATE,
+            xPDOTransport::UNIQUE_KEY => 'name',
+        ],
 
 
     ],
@@ -114,7 +194,7 @@ $vehicle = $builder->createVehicle($category, $attr);
 
 // Now pack in resolvers
 $vehicle->resolve('file', [
-    'source' => $sources['source_assets'],
+    'source' => $distAssets,
     'target' => "return MODX_ASSETS_PATH . 'components/';",
 ]);
 $vehicle->resolve('file', [
@@ -140,11 +220,13 @@ $builder->setPackageAttributes([
     'license' => file_get_contents($sources['docs'] . 'license.txt'),
     'readme' => file_get_contents($sources['docs'] . 'readme.txt'),
     'chunks' => $package_chunks,
+    'templates' => $package_templates,
     'setup-options' => [
         'source' => $sources['build'] . 'setup.options.php',
     ],
     'requires' => [
-        'php' => '>=7.2.0',
+        'php' => '>=7.4.0',
+        'modx' => '>=2.8.0 <4.0.0',
     ],
 ]);
 $modx->log(modX::LOG_LEVEL_INFO, 'Added package attributes and setup options.');
@@ -166,37 +248,45 @@ if (defined('PKG_AUTO_INSTALL') && PKG_AUTO_INSTALL) {
     $sig = explode('-', $signature);
     $versionSignature = explode('.', $sig[1]);
 
-    /** @var modTransportPackage $package */
-    if (!$package = $modx->getObject('transport.modTransportPackage', ['signature' => $signature])) {
-        $package = $modx->newObject('transport.modTransportPackage');
-        $package->set('signature', $signature);
-        $package->fromArray([
-            'created' => date('Y-m-d h:i:s'),
-            'updated' => null,
-            'state' => 1,
-            'workspace' => 1,
-            'provider' => 0,
-            'source' => $signature . '.transport.zip',
-            'package_name' => PKG_NAME,
-            'version_major' => $versionSignature[0],
-            'version_minor' => !empty($versionSignature[1]) ? $versionSignature[1] : 0,
-            'version_patch' => !empty($versionSignature[2]) ? $versionSignature[2] : 0,
-        ]);
-        if (!empty($sig[2])) {
-            $r = preg_split('/([0-9]+)/', $sig[2], -1, PREG_SPLIT_DELIM_CAPTURE);
-            if (is_array($r) && !empty($r)) {
-                $package->set('release', $r[0]);
-                $package->set('release_index', ($r[1] ?? '0'));
-            } else {
-                $package->set('release', $sig[2]);
-            }
+    $packageClass = $modx->loadClass('transport.modTransportPackage', '', false, true);
+if (!$packageClass || !class_exists($packageClass)) {
+    $modx->log(xPDO::LOG_LEVEL_ERROR, 'Could not load the transport package class.');
+    return;
+}
+/** @var modTransportPackage $package */
+if (!$package = $modx->getObject($packageClass, ['signature' => $signature])) {
+    $package = $modx->newObject($packageClass);
+    $package->set('signature', $signature);
+    $package->fromArray([
+        'created' => date('Y-m-d H:i:s'),
+        'updated' => null,
+        'state' => 1,
+        'workspace' => 1,
+        'provider' => 0,
+        'source' => $signature . '.transport.zip',
+        'package_name' => PKG_NAME,
+        'version_major' => $versionSignature[0],
+        'version_minor' => !empty($versionSignature[1]) ? $versionSignature[1] : 0,
+        'version_patch' => !empty($versionSignature[2]) ? $versionSignature[2] : 0,
+    ]);
+    if (!empty($sig[2])) {
+        $r = preg_split('/([0-9]+)/', $sig[2], -1, PREG_SPLIT_DELIM_CAPTURE);
+        if (is_array($r) && !empty($r)) {
+            $package->set('release', $r[0]);
+            $package->set('release_index', ($r[1] ?? '0'));
+        } else {
+            $package->set('release', $sig[2]);
         }
-        $package->save();
     }
+    $package->save();
+}
 
-    if ($package->install()) {
-        $modx->runProcessor('system/clearcache');
-    }
+if ($package instanceof modTransportPackage) {
+    $package->xpdo->packages['MODX\\Revolution\\'] = $package->xpdo->packages['Revolution'];
+}
+if ($package->install()) {
+    $modx->runProcessor('System/ClearCache');
+}
 }
 $modx->log(modX::LOG_LEVEL_INFO, "\n<br />Execution time: {$totalTime}\n");
 echo '</pre>';

@@ -1,0 +1,33 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - name: Download MODX 3.2
+        run: |
+          curl -fsSL https://modx.s3.amazonaws.com/releases/3.2.0/modx-3.2.0-pl.zip -o /tmp/modx.zip
+          unzip -q /tmp/modx.zip -d /tmp/modx
+          MODX_DIR=$(find /tmp/modx -maxdepth 1 -type d -name 'modx*' | head -1)
+          mkdir -p "$MODX_DIR/Extras"
+          cp -R . "$MODX_DIR/Extras/Theme.Bootstrap"
+      - name: Build package
+        run: |
+          MODX_DIR=$(find /tmp/modx -maxdepth 1 -type d -name 'modx*' | head -1)
+          cd "$MODX_DIR/Extras/Theme.Bootstrap"
+          php _build/build.transport.php
+      - name: Smoke test
+        run: |
+          MODX_DIR=$(find /tmp/modx -maxdepth 1 -type d -name 'modx*' | head -1)
+          cd "$MODX_DIR/Extras/Theme.Bootstrap"
+          php _build/test/smoke.php

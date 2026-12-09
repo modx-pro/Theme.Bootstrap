@@ -1,1 +1,1 @@
-<li class="page-item [[+classes]]"><a class="page-link" href="[[+href]]" aria-label="Next">&raquo;</a></li>
+<li class="page-item"><a class="page-link" href="[[+href]]" aria-label="[[%themebootstrap_next? &namespace=`themebootstrap`]]">&raquo;</a></li>

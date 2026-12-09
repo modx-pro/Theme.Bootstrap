@@ -3,7 +3,7 @@
 define('PKG_NAME', 'Theme.Bootstrap');
 define('PKG_NAME_LOWER', 'themebootstrap');
 
-define('PKG_VERSION', '4.1.0');
+define('PKG_VERSION', '4.2.0');
 define('PKG_RELEASE', 'pl');
 define('PKG_AUTO_INSTALL', false);
 
@@ -28,6 +28,7 @@ $sources = [
     'resolvers' => $root . '_build/resolvers/',
     'chunks' => $root . 'core/components/' . PKG_NAME_LOWER . '/elements/chunks/',
     'templates' => $root . 'core/components/' . PKG_NAME_LOWER . '/elements/templates/',
+    'snippets' => $root . 'core/components/' . PKG_NAME_LOWER . '/elements/snippets/',
     'lexicon' => $root . 'core/components/' . PKG_NAME_LOWER . '/lexicon/',
     'docs' => $root . 'core/components/' . PKG_NAME_LOWER . '/docs/',
     'source_core' => $root . 'core/components/' . PKG_NAME_LOWER,

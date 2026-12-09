@@ -6,15 +6,28 @@
 
 $exists = false;
 $output = '';
+$chunks = '';
 $lang = $modx->getOption('manager_language');
 switch ($options[xPDOTransport::PACKAGE_ACTION]) {
     case xPDOTransport::ACTION_INSTALL:
     case xPDOTransport::ACTION_UPGRADE:
-        $exists = $modx->getCount('transport.modTransportPackage', ['package_name:IN' => ['pdoTools']]);
-        if (!empty($options['attributes']['chunks'])) {
+        $versionData = $modx->getVersionData();
+        $fullVersion = isset($versionData['full_version']) ? $versionData['full_version'] : '';
+        $requiredVersion = version_compare($fullVersion, '3.0.0', '>=') ? '3.1.1-pl' : '2.14.1-pl';
+        $packages = $modx->getIterator('transport.modTransportPackage', ['package_name' => 'pdoTools']);
+        foreach ($packages as $package) {
+            if ($package->compareVersion($requiredVersion, '<=')) {
+                $exists = true;
+                break;
+            }
+        }
+        if (!empty($options['attributes']['chunks']) && is_array($options['attributes']['chunks'])) {
             $chunks = '<ul id="formCheckboxes" style="height:200px;overflow:auto;">';
             foreach ($options['attributes']['chunks'] as $chunk) {
-                $chunks .= '<li><label><input type="checkbox" name="update_chunks[]" value="' . $chunk . '"> ' . $chunk . '</label></li>';
+                $chunk = (string)$chunk;
+                $chunks .= '<li><label><input type="checkbox" name="update_chunks[]" value="'
+                    . htmlspecialchars($chunk, ENT_QUOTES, 'UTF-8') . '"> '
+                    . htmlspecialchars($chunk, ENT_QUOTES, 'UTF-8') . '</label></li>';
             }
             $chunks .= '</ul>';
         }
