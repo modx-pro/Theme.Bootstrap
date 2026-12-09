@@ -67,7 +67,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Updated Bootstrap to 5.3.8.
+- Updated Bootstrap to 5.3.9.
 
 ### Fixed
 

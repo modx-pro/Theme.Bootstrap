@@ -1,6 +1,6 @@
 Theme.Bootstrap 4.2.0
 
-A basic theme for MODX Revolution based on Bootstrap 5.3.8.
+A basic theme for MODX Revolution based on Bootstrap 5.3.9.
 
 Requirements:
 - MODX 2.8+ or MODX 3.x
