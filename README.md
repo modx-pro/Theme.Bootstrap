@@ -26,9 +26,36 @@
 
 При обновлении с 4.0.x выберите в установщике чанки Head, Navbar, Footer, Crumbs и Scripts для перезаписи — иначе останется старый markup и JS. Старый Footer ссылался на `jquery-3.7.1.min.js`, который теперь снова поставляется, поэтому 404 больше не возникает.
 
-Опция jQuery: `none`, `3.7.1` (совместимость со старыми плагинами) или `4.0.0` (современный вариант). По умолчанию `none`.
+### Настройки
 
-Дополнительные настройки (4.2.0): уровень меню, лимит страницы, класс контейнера, цветовая схема (light/dark/auto), изображение OG и Twitter-аккаунт. Удалён `<base href>` из Head (breaking).
+| Ключ | Значение по умолчанию | Описание |
+|------|----------------------|----------|
+| `themebootstrap_use_jquery` | `false` | Совместимость со старыми сайтами |
+| `themebootstrap_jquery` | `none` | `none`, `3.7.1`, `4.0.0`, `4.0.0+migrate` |
+| `themebootstrap_menu_level` | `2` | Глубина pdoMenu |
+| `themebootstrap_page_limit` | `9` | Элементов на странице в Content.List |
+| `themebootstrap_container` | `container` | `container` или `container-fluid` |
+| `themebootstrap_color_mode` | `light` | `light`, `dark`, `auto` |
+| `themebootstrap_og_image` | `` | Изображение Open Graph по умолчанию |
+| `themebootstrap_twitter_site` | `` | Twitter @username для карточек |
+
+### Отладка
+
+Блок со временем, запросами и памятью в Footer показывается только при `debug=1`.
+
+### Обновление
+
+Breaking-изменения 4.2.0:
+- Удалён `<base href>` из Head. Относительные ссылки в контенте теперь разрешаются относительно URL страницы.
+- Заголовок ресурса теперь `<h1>`, карточки остаются `<h2>`.
+- Шаблон использует skip-link, `<header>`, `<main id="content">`.
+
+### Тестирование
+
+- `php -l` для всех PHP-файлов.
+- `php _build/build.transport.php` на MODX 2.8/3.2.
+- `php _build/test/smoke.php` после сборки.
+- Ручной smoke-чеклист: `docs/testing.md`.
 
 ## Чанки
 
