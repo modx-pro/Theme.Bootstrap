@@ -1,5 +1,23 @@
 Changelog for Theme.Bootstrap
 
+4.2.0 (2026-12-09)
+=============
+- Fixed build on MODX 3 (modPackageBuilder FQCN)
+- Fixed chunk overwrite resolver for related objects and MODX 3 FQCN
+- Ship jQuery 3.7.1 alongside 4.0.0; selectable jQuery version setting
+- pdoTools auto-install selects 2.14.1 on MODX 2 and 3.1.1 on MODX 3
+- Added requires: php >=7.4, modx >=2.8 <4.0
+- Footer debug info shown only when debug=1
+- Navbar active state, localized aria-labels, clickable dropdown parent
+- Pagination: removed dead [[+classes]], unsupported empty templates
+- setup.options.php: undefined $chunks fixed
+- resolve.settings.php: template lookup by attribute/static file, jQuery toggle
+- resolve.setup.php: provider/XML/download hardening
+- Removed .map and bootstrap.min.js from transport package
+- Lexicon @language fixed, new strings for aria and settings
+- Title: single pdoTitle call with fallback and escaping (ThemeSeoTitle)
+- README, docs/readme.txt, LICENSE updated
+
 4.1.0 (15.07.2026)
 =============
 - Added chunks for quick site setup: Scripts, Meta, Menu.*, Crumbs.*, Content.List, Tpl.Card, Page.*

@@ -1,0 +1,11 @@
+name: Bug report
+description: Report a problem
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    attributes:
+      label: Description
+  - type: textarea
+    attributes:
+      label: Steps to reproduce

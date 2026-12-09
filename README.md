@@ -5,20 +5,28 @@
 ## Возможности
 
 - Bootstrap 5.3.8
-- Интеграция с pdoTools (pdoMenu, pdoCrumbs, pdoTitle, pdoPage) — без дополнительных сниппетов
+- Интеграция с pdoTools (pdoMenu, pdoCrumbs, pdoTitle, pdoPage)
 - Адаптивная навигация с dropdown
 - Готовые чанки для меню, хлебных крошек, списков и пагинации
-- Опция «Использовать jQuery» в настройках пакета
+- Настройка jQuery: none / 3.7.1 / 4.0.0
+- Сниппет ThemeSeoTitle для заголовка страницы
+
+## Требования
+
+| MODX | PHP | pdoTools |
+|------|-----|----------|
+| 2.8.x | 7.4+ | 2.14.1-pl+ |
+| 3.0–3.2 | 8.1+ | 3.1.1-pl+ |
 
 ## Установка
 
-1. Скачайте пакет и установите через Package Management в MODx.
-2. Создайте шаблон на основе `bootstrap` или назначьте его документам.
+1. Скачайте пакет и установите через Package Management в MODX.
+2. Создайте шаблон на основе `Bootstrap` или назначьте его документам.
 3. Подключите чанки: Head, Navbar, Footer, Crumbs, Content.
 
-При обновлении с 4.0.x перезапишите чанки Head, Navbar, Footer и Crumbs (или включите update чанков при сборке) — иначе останется старый markup и JS в Footer.
+При обновлении с 4.0.x выберите в установщике чанки Head, Navbar, Footer, Crumbs и Scripts для перезаписи — иначе останется старый markup и JS. Старый Footer ссылался на `jquery-3.7.1.min.js`, который теперь снова поставляется, поэтому 404 больше не возникает.
 
-Опция jQuery подключает **4.0.0** (не 3.x). Для старых плагинов может понадобиться [jQuery Migrate](https://github.com/jquery/jquery-migrate).
+Опция jQuery: `none`, `3.7.1` (совместимость со старыми плагинами) или `4.0.0` (современный вариант). По умолчанию `none`.
 
 ## Чанки
 
@@ -37,7 +45,7 @@
 
 ```
 core/components/themebootstrap/
-├── elements/          — шаблоны, чанки
+├── elements/          — шаблоны, чанки, сниппеты
 ├── lexicon/           — переводы
 └── docs/              — документация
 
@@ -48,4 +56,4 @@ assets/components/themebootstrap/
 
 ## Версия
 
-4.1.0 — Bootstrap 5.3.8, jQuery 4.0.0, расширенные чанки.
+4.2.0 — Bootstrap 5.3.8, jQuery 3.7.1/4.0.0 (выбор), MODX 2.8/3.x, pdoTools 2.14/3.1.
